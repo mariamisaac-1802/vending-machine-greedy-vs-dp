@@ -87,7 +87,7 @@ def solve_change_dp(amount, coins=DEFAULT_COINS):
 
 if __name__ == "__main__":
 
-    result = solve_change_dp(400)
+    result = solve_change_dp(75)
 
     print("Amount:", result["amount"])
     print("Minimum coins:", result["min_coins"])
