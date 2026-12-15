@@ -17,7 +17,8 @@ When a student pays more than the price of a snack, the machine must return the 
 - Show with a counterexample that Greedy is not always optimal.
 - Reconstruct the actual coins from the DP table, not only their number.
 - Handle a limited coin stock inside the machine.
-- Compare measured running time with theoretical complexity.
+- Visualize how the DP table is filled step by step for a small amount.
+- Measure running time experimentally, plot a comparison graph, and compare with theoretical complexity.
 
 ## Greedy Counterexample
 
@@ -33,38 +34,38 @@ Coins `{25, 75, 100}`, change `150`:
 ## Project Structure
 
 ```
-Smart-Vending-Machine/
+vending-machine-greedy-vs-dp/
 ├── algorithms/
 │   ├── greedy.py            # Greedy solution
-│   ├── dp.py                # DP solution + reconstruction
+│   ├── greedy_readme.md     # Greedy notes & examples
+│   ├── dp.py                # DP solution + coin reconstruction
+│   ├── dp_readme.md         # DP walkthrough & explanation
 │   └── limited_stock.py     # DP with limited coin stock
 ├── analysis/
 │   ├── benchmark.py         # Running time measurement and graph
+│   ├── benchmark_graph.png  # Generated comparison plot
+│   ├── complexity.py        # Theoretical complexity summary script
 │   └── complexity.md        # Theoretical vs. experimental analysis
 ├── visualization/
 │   └── visualization.py     # Step-by-step DP table filling
 ├── tests/
-│   └── test_algorithms.py
-├── main.py
+│   ├── test_algorithms.py   # Greedy, comparison, integration & benchmark tests
+│   ├── test_dp.py           # DP unit tests
+│   └── test_limited_stock.py# Limited Stock DP unit tests
+├── main.py                  # Interactive CLI integrating all modules
 ├── README.md
 └── requirements.txt
 ```
 
 ## Function Interface
 
-All algorithms share the same output format so they connect easily in `main.py`:
+- `greedy(amount, coins)` — returns `{coin: count}` (e.g. `{75: 2}`), `{}` when `amount == 0`, or `None` if no exact change exists.
+- `solve_change_dp(amount, coins=DEFAULT_COINS)` — returns a dictionary containing `amount`, `min_coins`, `coins_used` (list of coins, e.g. `[75, 75]`), `dp_table`, and `last_coin`.
+- `limited_stock(amount, stock)` — takes `stock = {coin: available}` and returns `{coin: count}`, `{}`, or `None` (in which case `main.py` prints `Exact change only`).
 
-```python
-greedy(amount, coins)          # -> {coin: count} or None
-dp(amount, coins)              # -> {coin: count} or None
-limited_stock(amount, stock)   # stock = {coin: available} -> {coin: count} or None
-```
+In `main.py`, `coins_list_to_dict()` converts `coins_used` into `{coin: count}` so all three algorithms display in the same format.
 
-- Example output: `{75: 2}`
-- `amount = 0` returns `{}`.
-- `None` means no solution was found. With limited stock, `main.py` prints `exact change only`.
-
-## Expected Complexity
+## Complexity & Benchmark
 
 `A` = amount, `n` = number of coin types, `S` = total coins in stock.
 
@@ -74,18 +75,34 @@ limited_stock(amount, stock)   # stock = {coin: available} -> {coin: count} or N
 | Dynamic Programming | O(A × n) | O(A) | Yes |
 | Limited Stock DP | O(A × S) | O(A × n) | Yes |
 
-Experimental results are documented in `analysis/complexity.md`.
+Experimental results and detailed analysis are documented in [analysis/complexity.md](analysis/complexity.md).
+
+![Running Time Comparison](analysis/benchmark_graph.png)
 
 ## Getting Started
 
+1. Install dependencies:
+
 ```bash
 pip install -r requirements.txt
-
-python main.py                              # run the engine
-python -m analysis.benchmark                # compare running times
-python -m visualization.visualization       # show DP table steps
-python -m pytest                            # run tests
 ```
+
+2. Run any module from the project root:
+
+```bash
+python main.py                        # interactive Smart Vending Machine menu
+python -m visualization.visualization # show DP table steps for a small amount
+python -m analysis.benchmark          # measure running times & generate graph
+python -m analysis.complexity         # print theoretical complexity summary
+python -m pytest -v                   # run all 48 unit & integration tests
+```
+
+### Interactive Menu (`main.py`)
+
+1. Calculate change for a snack purchase (compares Greedy, DP, and Limited Stock DP)
+2. Show the Greedy counterexample (`{25, 75, 100}`, `amount = 150`)
+3. Visualize DP table filling step by step
+4. Run benchmark, complexity comparison, and graph
 
 ## Team
 
